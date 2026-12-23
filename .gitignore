@@ -1,7 +1,4 @@
 # 上传的附件
 static/viewer/file/
 
-node_modules/
-build/dist/
-build/meta.json
 __pycache__/

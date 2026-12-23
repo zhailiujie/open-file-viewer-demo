@@ -18,7 +18,6 @@ pdf / docx / xlsx / xls 附件在线查看，纯前端渲染，不用部署预�
 | `static/css/viewer.css` | 预览页样式 | 拷入 |
 | `static/openFileViewer/` | 预览组件（单个脚本 + CSS + 本地 pdf.js），共 5.7M | 拷入 |
 | `static/lib/` | jQuery 3.5.1 | 项目已有则不用拷 |
-| `build/` | 打包源文件，升级组件时用 | 不拷 |
 | `index.html`、`server.py`、`start.bat` | demo 专用：上传和附件列表 | 不拷 |
 
 ## 接入项目
@@ -31,7 +30,7 @@ pdf / docx / xlsx / xls 附件在线查看，纯前端渲染，不用部署预�
 
 预览页不要引入 layui.css 等全局重置样式，否则会改变 Word 文档的显示效果。
 
-## 打包说明（`build/`）
+## 打包说明
 
 open-file-viewer 只发布了 ES Module / CommonJS 格式，依赖没有打进包里，不能直接在页面用 `<script>` 引入，所以用 esbuild 打成一个 `<script>` 可用的文件，挂在 `window.OpenFileViewer` 上：
 
@@ -43,8 +42,6 @@ open-file-viewer 只发布了 ES Module / CommonJS 格式，依赖没有打进�
 - 部分依赖引用了 Node 内置模块（浏览器用不到的分支），同 Vite 的处理换成空模块。
 - **修正组件 bug**：读 Excel 单元格样式的正则只认 `<c ...>`，带命名空间前缀的文件（`<x:c ...>`，.NET 程序生成的 Excel 常见）的“自动换行”、字体样式全部读不到；打包时把该正则改为同时匹配带前缀的写法（上游最新代码仍未修）。
 - **内置日期格式改为中文 Excel 的显示方式**：SheetJS 的内置格式 14、22 按英文版显示为 `1/5/24`、`1/5/24 9:30`，中文 Excel 显示为 `2024/1/5`、`2024/1/5 9:30`；SheetJS 每次解析都会重置格式表，页面里改不了，打包时把 SheetJS 格式表初始值（两处）改为 `yyyy/m/d`、`yyyy/m/d h:mm`。
-
-升级组件：在单独目录放 `build/` 下的 4 个文件，改 `package.json` 版本号，`npm install` 后执行 `node build.mjs <输出目录>`，把输出的 `open-file-viewer.min.js` / `.min.css` 替换到 `static/openFileViewer/`。CDN 地址数量不是 3 处、或两处补丁找不到原代码时打包会报错，说明组件 / SheetJS 代码变了，需要重新核对。
 
 ## 安全处理
 
