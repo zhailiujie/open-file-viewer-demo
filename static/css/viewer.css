@@ -1,0 +1,280 @@
+/* 附件在线查看样式：全部加 .dbp 前缀，不影响宿主页面 */
+.dbp {
+    --red: #A2323A;
+    --red-dark: #7E2229;
+    --red-tint: #FBF1F1;
+    --red-tint-2: #F7E4E5;
+    --bg: #EFEFEF;
+    --border: #E9E9EA;
+    --border-strong: #DCDCDD;
+    --text-1: #26282B;
+    --text-2: #5B5E63;
+    --text-3: #8B8E93;
+    --text-4: #B5B7BB;
+    margin: 15px;
+    background: var(--bg);
+    color: var(--text-1);
+    font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* 全局盒模型 */
+.dbp *,
+.dbp *::before,
+.dbp *::after {
+    box-sizing: border-box;
+}
+
+.dbp .db-wm-host {
+    position: relative;
+}
+
+.dbp .db-wm {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 6;
+    background: repeating-linear-gradient(-26deg,transparent 0,transparent 46px,rgba(162,50,58,.022) 46px,rgba(162,50,58,.022) 47px);
+}
+
+.dbp .db-wm-inner {
+    position: absolute;
+    left: -25%;
+    top: -45%;
+    width: 160%;
+    height: 200%;
+    transform: rotate(-26deg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+}
+
+.dbp .db-wm-line {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    white-space: nowrap;
+    padding: 24px 0;
+}
+
+.dbp .db-wm-line span {
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    color: rgba(162,50,58,.10);
+    font-weight: 500;
+}
+
+.dbp .db-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 5px;
+    font-size: 12.5px;
+    line-height: 1.75;
+}
+
+.dbp .db-alert.red {
+    background: var(--red-tint);
+    border: 1px solid var(--red-tint-2);
+    color: var(--red-dark);
+}
+
+.dbp .db-alert .ic {
+    flex: none;
+    margin-top: 1px;
+}
+
+/* ======================== 附件在线查看弹窗（preview.html） ======================== */
+
+/* 铺满弹窗：顶部文件信息，下方预览区内部滚动 */
+.dbp.db-pv {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: #F2F3F5;
+    font-size: 12.5px;
+}
+
+.dbp .db-pv-info {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 16px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+}
+
+.dbp .db-pv-info .ext {
+    flex: none;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 3px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    letter-spacing: .3px;
+}
+
+.dbp .db-pv-info .nm {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.dbp .db-pv-info .sz {
+    flex: none;
+    color: var(--text-3);
+}
+
+.dbp .db-pv-stage {
+    flex: 1;
+    min-height: 0;
+}
+
+/* 水印文字之间留出间距，避免首尾相连 */
+.dbp .db-pv-stage .db-wm-line span {
+    padding: 0 24px;
+}
+
+/* 预览区单独成层（z-index: 0），预览组件内部的层级再高也在水印之下 */
+.dbp .db-pv-view {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    overflow: auto;
+}
+
+/* 加载、解析期间盖住预览区（渲染容器在下面正常排版），完成后移除 */
+.dbp .db-pv-loading {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    padding-top: 80px;
+    text-align: center;
+    color: var(--text-3);
+    background: #F2F3F5;
+}
+
+.dbp .db-pv-msg {
+    width: 460px;
+    margin: 60px auto;
+}
+
+/* PDF 预览组件按画面采样判断空白页，图片型、内容稀疏的页面（如扫描件）会被误判并提示“没有可显示内容”，不显示该提示 */
+.dbp .db-pv-view .ofv-pdf-empty {
+    display: none;
+}
+
+/* Excel：与 Excel 一致，工作表标签固定在底部，表格区占满中间、自己滚动（去掉组件的最大高度限制）；表格上方不再重复显示工作表名称 */
+.dbp .db-pv-view.excel .ofv-office {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0;
+}
+
+.dbp .db-pv-view.excel .ofv-sheet {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 12px 0;
+}
+
+.dbp .db-pv-view.excel .ofv-sheet > * {
+    flex: none;
+}
+
+.dbp .db-pv-view.excel .ofv-sheet > h3 {
+    display: none;
+}
+
+.dbp .db-pv-view.excel .ofv-sheet > .ofv-table-scroll {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+}
+
+.dbp .db-pv-view.excel .ofv-tabs {
+    order: 1;
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 2px;
+    margin: 0;
+    padding: 0 12px;
+    overflow-x: auto;
+    background: #fff;
+    border-top: 1px solid var(--border);
+}
+
+.dbp .db-pv-view.excel .ofv-tabs button {
+    flex: none;
+    min-height: 30px;
+    padding: 0 14px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-2);
+}
+
+.dbp .db-pv-view.excel .ofv-tabs button:hover {
+    background: #F2F3F5;
+}
+
+.dbp .db-pv-view.excel .ofv-tabs button.is-active {
+    border-bottom-color: #1F7A4D;
+    background: #fff;
+    color: #1F7A4D;
+    font-weight: 700;
+}
+
+/* Excel 没设“自动换行”的长文字延伸到右侧空单元格显示（preview.js 加 db-pv-spill 并用 clip-path 限定范围）：允许超出、盖在右侧单元格之上 */
+.dbp .db-pv-view .ofv-table-scroll .db-pv-spill {
+    overflow: visible;
+    z-index: 1;
+}
+
+/* Excel 设了“自动换行”的单元格：组件给加了 ofv-cell-multiline，但被组件自己的表格单元格规则（不换行、超出隐藏）覆盖，文字被截断，这里按换行显示 */
+.dbp .db-pv-view .ofv-table-scroll .ofv-cell-multiline {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow: visible;
+}
+
+/* 文件类型标签颜色 */
+.dbp .db-pv-info .ext.pdf {
+    background: #C0392B;
+}
+
+.dbp .db-pv-info .ext.docx {
+    background: #2F5FA8;
+}
+
+.dbp .db-pv-info .ext.xlsx,
+.dbp .db-pv-info .ext.xls {
+    background: #1F7A4D;
+}

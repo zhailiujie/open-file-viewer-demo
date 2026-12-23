@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>附件在线查看 Demo（open-file-viewer）</title>
+    <!-- demo 专用：模拟业务页面的附件列表和“在线查看”弹窗 -->
+    <style>
+        body { margin: 0; padding: 24px; font: 13px/1.6 "Microsoft YaHei", sans-serif; color: #222; background: #F2F3F5; }
+        .box { max-width: 860px; margin: 0 auto; background: #fff; border: 1px solid #E5E6EB; border-radius: 6px; padding: 18px 22px; }
+        h1 { font-size: 16px; margin: 0 0 6px; }
+        .tip { color: #888; font-size: 12px; margin-bottom: 14px; }
+        .bar { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+        .btn { height: 30px; padding: 0 14px; border: 1px solid #A2323A; color: #A2323A; background: #fff; border-radius: 4px; cursor: pointer; }
+        .btn:hover { background: #FBF1F1; }
+        label { cursor: pointer; color: #555; }
+        .drop { border: 1px dashed #C9CDD4; border-radius: 6px; padding: 18px; text-align: center; color: #888; margin-bottom: 14px; }
+        .drop.on { border-color: #A2323A; color: #A2323A; background: #FBF1F1; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border-bottom: 1px solid #EEE; padding: 8px 6px; text-align: left; }
+        th { color: #888; font-weight: normal; }
+        a { color: #2F5FA8; cursor: pointer; text-decoration: none; }
+        .mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, .38); display: none; }
+        .pop { position: absolute; left: 2%; top: 3%; width: 96%; height: 94%; background: #fff; border-radius: 4px; display: flex; flex-direction: column; overflow: hidden; }
+        .pop-hd { height: 42px; line-height: 42px; padding: 0 16px; border-bottom: 1px solid #EEE; font-size: 14px; position: relative; flex: none; }
+        .pop-x { position: absolute; right: 14px; top: 0; font-size: 20px; color: #999; cursor: pointer; }
+        .pop iframe { flex: 1; border: 0; width: 100%; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h1>附件在线查看 Demo（open-file-viewer 1.0.0）</h1>
+    <div class="tip">上传 pdf / docx / xlsx / xls 后点“在线查看”，弹窗里打开的就是 viewer/preview.html。</div>
+    <div class="bar">
+        <button class="btn" id="pick">选择文件</button>
+        <input type="file" id="file" accept=".pdf,.docx,.xlsx,.xls" multiple hidden>
+        <label><input type="checkbox" id="noWm"> 不显示水印</label>
+    </div>
+    <div class="drop" id="drop">也可以把文件拖到这里</div>
+    <table>
+        <thead><tr><th>文件名</th><th style="width:80px">大小</th><th style="width:80px">操作</th></tr></thead>
+        <tbody id="list"></tbody>
+    </table>
+</div>
+
+<div class="mask" id="mask">
+    <div class="pop">
+        <div class="pop-hd">附件在线查看<span class="pop-x" id="close">×</span></div>
+        <iframe id="frame"></iframe>
+    </div>
+</div>
+
+<script>
+    // 预览页从 parent 取当前用户画水印
+    window.DB_USER = {name: '演示用户', no: '1234567', noWatermark: false};
+    window.DB_TODAY = new Date().toISOString().slice(0, 10);
+
+    var files = [];
+
+    function sizeText(size) {
+        var kb = Math.round(size / 1024);
+        return kb >= 1024 ? Math.round(size / 1024 / 1024 * 10) / 10 + 'M' : Math.max(1, kb) + 'K';
+    }
+
+    function esc(text) {
+        var div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function renderList() {
+        document.getElementById('list').innerHTML = files.length ? files.map(function (f, i) {
+            return '<tr><td>' + esc(f.name) + '</td><td>' + sizeText(f.size) + '</td><td><a data-i="' + i + '">在线查看</a></td></tr>';
+        }).join('') : '<tr><td colspan="3" style="color:#999">还没有附件</td></tr>';
+    }
+
+    // 弹窗打开预览页
+    function openPreview(file) {
+        window.DB_USER.noWatermark = document.getElementById('noWm').checked;
+        document.getElementById('frame').src = 'viewer/preview.html?url=' + encodeURIComponent(file.url)
+            + '&name=' + encodeURIComponent(file.name) + '&size=' + file.size;
+        document.getElementById('mask').style.display = 'block';
+    }
+
+    function upload(list) {
+        Array.prototype.reduce.call(list, function (prev, file) {
+            return prev.then(function () {
+                return fetch('/upload', {method: 'POST', headers: {'X-File-Name': encodeURIComponent(file.name)}, body: file})
+                    .then(function (resp) {
+                        return resp.json().then(function (data) {
+                            if (!resp.ok) {
+                                alert(file.name + '：' + data.msg);
+                                return;
+                            }
+                            files.unshift(data);
+                            renderList();
+                        });
+                    });
+            });
+        }, Promise.resolve());
+    }
+
+    document.getElementById('pick').onclick = function () {
+        document.getElementById('file').click();
+    };
+    document.getElementById('file').onchange = function () {
+        upload(this.files);
+        this.value = '';
+    };
+    var drop = document.getElementById('drop');
+    drop.ondragover = function (e) {
+        e.preventDefault();
+        drop.classList.add('on');
+    };
+    drop.ondragleave = function () {
+        drop.classList.remove('on');
+    };
+    drop.ondrop = function (e) {
+        e.preventDefault();
+        drop.classList.remove('on');
+        upload(e.dataTransfer.files);
+    };
+    document.getElementById('list').onclick = function (e) {
+        if (e.target.dataset.i) {
+            openPreview(files[e.target.dataset.i]);
+        }
+    };
+    document.getElementById('close').onclick = function () {
+        document.getElementById('mask').style.display = 'none';
+        document.getElementById('frame').src = 'about:blank';
+    };
+
+    fetch('/list').then(function (resp) {
+        return resp.json();
+    }).then(function (data) {
+        files = data;
+        renderList();
+    });
+</script>
+</body>
+</html>
