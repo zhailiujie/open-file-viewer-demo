@@ -188,6 +188,31 @@
     display: none;
 }
 
+/* 滚动条：组件自带的又细又淡，且颜色用了 color-mix()，Chrome / Edge 111 以下不支持，滑块会变成透明；这里加粗并改用普通颜色（工作表标签栏除外） */
+.dbp .db-pv-view .ofv-viewport {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+}
+
+.dbp .db-pv-view :not(.ofv-tabs)::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+}
+
+.dbp .db-pv-view :not(.ofv-tabs)::-webkit-scrollbar-track {
+    background: #F2F3F5;
+}
+
+.dbp .db-pv-view :not(.ofv-tabs)::-webkit-scrollbar-thumb {
+    border: 2px solid #F2F3F5;
+    border-radius: 7px;
+    background: #A8ADB5;
+}
+
+.dbp .db-pv-view :not(.ofv-tabs)::-webkit-scrollbar-thumb:hover {
+    background: #868C96;
+}
+
 /* Excel：与 Excel 一致，工作表标签固定在底部，表格区占满中间、自己滚动（去掉组件的最大高度限制）；表格上方不再重复显示工作表名称 */
 .dbp .db-pv-view.excel .ofv-office {
     display: flex;
